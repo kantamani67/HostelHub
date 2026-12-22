@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rogal Villas · Project guide</title>
+<style>body{font:17px/1.65 system-ui;color:#22223d;background:#faf9f7;max-width:900px;margin:36px auto;padding:0 5% 64px}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(32px,5vw,52px)}h2{margin-top:2em}img{width:100%;border-radius:15px;box-shadow:0 6px 24px #17173413}table{border-collapse:collapse;width:100%;font-size:clamp(12px,2vw,16px)}td,th{padding:8px 1%;border-bottom:1px solid #d9d9ed}th{background:#eeebff}a{color:#5741bb;text-underline-offset:3px}pre{background:#22223d;color:white;padding:18px;border-radius:12px}nav{text-align:right}code{overflow-wrap:anywhere}</style><nav><a href="/README.md" download>Download README.md</a></nav>
+<h1 id="hostelhub--rogal-villas">HostelHub · Rogal Villas</h1>
+<p><a
+href="https://hostelhub-room-tour-67.dressyjay16.chatgpt.site">Open the
+live demo</a> · <a
+href="https://hostelhub-room-tour-67.dressyjay16.chatgpt.site/#rooms">Explore
+room prices</a> · <a
+href="https://www.google.com/maps/search/?api=1&amp;query=17.4336797%2C78.4388353">View
+the Hyderabad map pin</a></p>
+<p>HostelHub lets a student compare rooms before moving in and gives the
+owner a way to track what happens after move-in. Both views use the same
+sample records within a browser tab. Try recording rent as the owner,
+then switch to the student portal to see the remaining balance.</p>
+<h2 id="a-glimpse-of-rogal-villas">A glimpse of Rogal Villas</h2>
+<p><img
+src="/screens/tour.jpg"
+alt="HostelHub tour showing the exterior, mess hall and covered bike parking" /></p>
+<p>The demo models <strong>four floors, 32 rooms and 92 beds</strong> in
+Hyderabad. Each floor has eight rooms and 23 beds. Open a room photo to
+inspect the layout, then check which floors have space.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Room type</th>
+<th style="text-align: right;">Rooms per floor</th>
+<th style="text-align: right;">Total beds</th>
+<th style="text-align: right;">Monthly rent per person</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Single</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">₹8,500</td>
+</tr>
+<tr class="even">
+<td>Double</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">₹7,500</td>
+</tr>
+<tr class="odd">
+<td>Triple</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">₹6,500</td>
+</tr>
+<tr class="even">
+<td>Four-share</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">₹5,500</td>
+</tr>
+<tr class="odd">
+<td>Five-share</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">₹5,000</td>
+</tr>
+</tbody>
+</table>
+<p>At full occupancy, the listed rents total <strong>₹5,60,000 per
+month</strong> before expenses. The dashboard uses actual entries in the
+demo to calculate collections.</p>
+<h2 id="owner-dashboard">Owner dashboard</h2>
+<p><img
+src="/screens/owner.jpg"
+alt="Owner overview showing rent collection, costs, occupancy and pending requests" /></p>
+<p>The screenshot shows 72 occupied beds out of 92. The owner collected
+₹3,82,500 and recorded ₹2,61,800 in expenses, leaving
+<strong>₹1,20,700</strong> for that month. The ₹54,500 still due is
+excluded from collections.</p>
+<ul>
+<li>Assign beds, move residents and check vacancies by floor.</li>
+<li>Record partial payments, log food and electricity costs, compare six
+months of trends and export financial data as CSV.</li>
+<li>Track repairs, publish menus, review meal feedback and post
+notices.</li>
+</ul>
+<h2 id="student-portal">Student portal</h2>
+<p><img
+src="/screens/student.jpg"
+alt="Student view with room assignment, outstanding rent, meal schedule, notices and a maintenance ticket" /></p>
+<p>Residents can check roommates and rent history, read notices, review
+meals, leave feedback and follow repair requests.</p>
+<h3 id="try-a-repair-request">Try a repair request</h3>
+<ol type="1">
+<li>Open <strong>Management → Student</strong> and select a sample
+resident.</li>
+<li>Choose <strong>New complaint</strong> and report a leaking tap.</li>
+<li>Switch to <strong>Owner → Maintenance</strong> and mark the request
+in progress.</li>
+<li>Return to the same student to check the updated status.</li>
+</ol>
+<h2 id="how-it-works">How it works</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Technology</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>React 19 and JavaScript</td>
+<td>Render the gallery, forms and dashboards. Both roles use the same
+state.</td>
+</tr>
+<tr class="even">
+<td>CSS and Lucide React</td>
+<td>Provide responsive layouts, charts and navigation icons.</td>
+</tr>
+<tr class="odd">
+<td>Vinext, Vite and Cloudflare Workers</td>
+<td>Build and serve the application.</td>
+</tr>
+<tr class="even">
+<td>Browser sessionStorage</td>
+<td>Keep demo changes through a same-day refresh in the current
+tab.</td>
+</tr>
+<tr class="odd">
+<td>Node.js assertions</td>
+<td>Check room capacity, rent calculations and financial totals.</td>
+</tr>
+</tbody>
+</table>
+<p>The room tour lives in <code>app/tour.jsx</code>, the dashboards in
+<code>app/page.jsx</code> and the allocation rules, sample data and
+financial calculations in <code>app/model.js</code>.</p>
+<h3 id="run-locally">Run locally</h3>
+<p>Use Node.js 22.13 or newer and npm from the project root.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> verify.mjs</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run dev</span></code></pre></div>
+<h2 id="demo-boundaries-and-photos">Demo boundaries and photos</h2>
+<p>Use fictional details only. Each visitor can switch roles without
+signing in. The public app has no shared resident database, payment
+processing or live booking service. Changes stay in the current tab and
+a new day starts fresh on reload.</p>
+<p>Rogal Villas is a demonstration property. The map pin illustrates the
+location. The exterior, dining hall and parking photos come from <a
+href="https://www.gopgo.in/hyderabad/gachibowli/pg/8937-sugathi-hometel-for-women/pgo-properties">PGO</a>,
+<a
+href="https://www.stanzaliving.com/hyderabad/hostel-pg-in-kukatpally/male/bagan-house">Bagan
+House</a> and <a
+href="https://www.stanzaliving.com/bengaluru/pg-near-manyata-tech-park/co_ed/manchester-house">Manchester
+House</a>. Each room photo links to its source in the tour.</p>
+</html>
