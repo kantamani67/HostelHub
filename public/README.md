@@ -1,12 +1,12 @@
 # HostelHub · Rogal Villas
 
-[Open the live demo](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site) · [Explore room prices](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site/#rooms) · [View the Hyderabad map pin](https://www.google.com/maps/search/?api=1&query=17.4336797%2C78.4388353)
+[Open the live demo](https://royalhostel-seven.vercel.app) · [Explore room prices](https://royalhostel-seven.vercel.app/#rooms) · [View the Hyderabad map pin](https://www.google.com/maps/search/?api=1&query=17.4336797%2C78.4388353)
 
 HostelHub lets a student compare rooms before moving in and gives the owner a way to track what happens after move-in. Both views use the same sample records within a browser tab. Try recording rent as the owner, then switch to the student portal to see the remaining balance.
 
 ## A glimpse of Rogal Villas
 
-![HostelHub tour showing the exterior, mess hall and covered bike parking](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site/screens/tour.jpg)
+![HostelHub tour showing the exterior, mess hall and covered bike parking](https://royalhostel-seven.vercel.app/screens/tour.jpg)
 
 The demo models **four floors, 32 rooms and 92 beds** in Hyderabad. Each floor has eight rooms and 23 beds. Open a room photo to inspect the layout, then check which floors have space.
 
@@ -22,7 +22,7 @@ At full occupancy, the listed rents total **₹5,60,000 per month** before expen
 
 ## Owner dashboard
 
-![Owner overview showing rent collection, costs, occupancy and pending requests](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site/screens/owner.jpg)
+![Owner overview showing rent collection, costs, occupancy and pending requests](https://royalhostel-seven.vercel.app/screens/owner.jpg)
 
 The screenshot shows 72 occupied beds out of 92. The owner collected ₹3,82,500 and recorded ₹2,61,800 in expenses, leaving **₹1,20,700** for that month. The ₹54,500 still due is excluded from collections.
 
@@ -32,7 +32,7 @@ The screenshot shows 72 occupied beds out of 92. The owner collected ₹3,82,500
 
 ## Student portal
 
-![Student view with room assignment, outstanding rent, meal schedule, notices and a maintenance ticket](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site/screens/student.jpg)
+![Student view with room assignment, outstanding rent, meal schedule, notices and a maintenance ticket](https://royalhostel-seven.vercel.app/screens/student.jpg)
 
 Residents can check roommates and rent history, read notices, review meals, leave feedback and follow repair requests.
 
@@ -49,7 +49,7 @@ Residents can check roommates and rent history, read notices, review meals, leav
 |---|---|
 | React 19 and JavaScript | Render the gallery, forms and dashboards. Both roles use the same state. |
 | CSS and Lucide React | Provide responsive layouts, charts and navigation icons. |
-| Vinext, Vite and Cloudflare Workers | Build and serve the application. |
+| Vite and Vercel | Vite builds the app. Vercel deploys updates from the main branch. |
 | Browser sessionStorage | Keep demo changes through a same-day refresh in the current tab. |
 | Node.js assertions | Check room capacity, rent calculations and financial totals. |
 

@@ -1,6 +1,6 @@
 # HostelHub · Rogal Villas
 
-[Open the live demo](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site) · [Explore room prices](https://hostelhub-room-tour-67.dressyjay16.chatgpt.site/#rooms) · [View the Hyderabad map pin](https://www.google.com/maps/search/?api=1&query=17.4336797%2C78.4388353)
+[Open the live demo](https://royalhostel-seven.vercel.app) · [Explore room prices](https://royalhostel-seven.vercel.app/#rooms) · [View the Hyderabad map pin](https://www.google.com/maps/search/?api=1&query=17.4336797%2C78.4388353)
 
 HostelHub lets a student compare rooms before moving in and gives the owner a way to track what happens after move-in. Both views use the same sample records within a browser tab. Try recording rent as the owner, then switch to the student portal to see the remaining balance.
 
@@ -49,7 +49,7 @@ Residents can check roommates and rent history, read notices, review meals, leav
 |---|---|
 | React 19 and JavaScript | Render the gallery, forms and dashboards. Both roles use the same state. |
 | CSS and Lucide React | Provide responsive layouts, charts and navigation icons. |
-| Vite | Build and serve this standalone version. The hosted demo uses Vinext and Cloudflare Workers. |
+| Vite and Vercel | Vite builds the app. Vercel deploys updates from the `main` branch. |
 | Browser sessionStorage | Keep demo changes through a same-day refresh in the current tab. |
 | Node.js assertions | Check room capacity, rent calculations and financial totals. |
 
