@@ -1364,3 +1364,89 @@ dialog h2 {
   color: #6042bc;
   font-weight: 600;
 }
+.callOwner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 15px;
+  text-decoration: none;
+  color: #5036ac;
+  margin-top: 7px;
+}
+.callOwner:hover {
+  text-decoration: underline;
+}
+.accessBox h2 {
+  margin: 16px 0 6px;
+  font-size: 25px;
+}
+.accessBox p,
+.accountBox p {
+  font-size: 14px;
+  color: #626479;
+  line-height: 1.5;
+}
+.accessBox [role='alert'] {
+  color: #af243b;
+}
+.accessBox button,
+.accessActions {
+  justify-content: center;
+}
+.accessActions,
+.accountBox form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.accountBox {
+  margin-bottom: 20px;
+}
+.accountBox form {
+  border-top: 1px solid #e9e9f2;
+  padding-top: 14px;
+}
+.accountBox form > div {
+  flex: auto;
+  overflow-wrap: anywhere;
+}
+.accountBox small {
+  display: block;
+  color: #626479;
+}
+.accountBox select {
+  max-width: 100%;
+}
+.accountBox header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.top {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 72px;
+  gap: 10px;
+}
+.top .right {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .top {
+    padding: 9px 12px;
+  }
+  .accountBox form select {
+    width: 100%;
+  }
+  .top .right select {
+    max-width: 165px;
+  }
+  .tabs button {
+    padding: 8px;
+  }
+  .top .right {
+    gap: 6px;
+  }
+}

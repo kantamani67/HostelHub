@@ -1,4 +1,5 @@
 'use client'
+import { Phone } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import {
   Building2,
@@ -103,7 +104,7 @@ function Glimpse() {
         ))}
       </div>
       <div className="credits">
-        <span>Demo property · Example photos from other hostels</span>
+        <span>Example photos from other hostels</span>
         <a href="#rooms">Explore rooms &amp; rent ↓</a>
       </div>
       <dialog ref={viewer} className="sceneViewer" aria-label="Hostel photos">
@@ -132,7 +133,7 @@ function Glimpse() {
     </section>
   )
 }
-export default function Tour({ state, manage }) {
+export default function Tour({ manage }) {
   const [kind, choose] = useState(1),
     [zoom, setZoom] = useState(false)
   useEffect(() => {
@@ -140,9 +141,6 @@ export default function Tour({ state, manage }) {
     if (el && el.parentNode.scrollWidth > el.parentNode.clientWidth)
       el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 12
   }, [kind])
-  const counts = (r) => state.people.filter((p) => p.room === r).length
-  const available = (k) =>
-    rooms.filter((r) => size(r) === k).reduce((n, r) => n + k - counts(r), 0)
   const change = (n) => choose(((kind + 4 + n) % 5) + 1)
   const controls = (
     <div className="tourControls">
@@ -180,7 +178,7 @@ export default function Tour({ state, manage }) {
           <b>Room tour</b>
           <button onClick={() => manage(false)}>
             <LayoutDashboard size={16} />
-            Management
+            Sign in
           </button>
         </div>
       </nav>
@@ -208,6 +206,9 @@ export default function Tour({ state, manage }) {
               </a>
             </div>
             <h1>Rogal Villas</h1>
+            <a className="callOwner" href="tel:+918555801321">
+              <Phone size={16} /> Call owner · +91 85558 01321
+            </a>
           </div>
           <div className="facts">
             <span>
@@ -229,8 +230,7 @@ export default function Tour({ state, manage }) {
           <div className="heroCopy" aria-live="polite">
             <div className="eyebrow">
               <i />
-              {available(kind)} {available(kind) === 1 ? 'bed' : 'beds'}{' '}
-              available
+              {kind} {kind === 1 ? 'bed' : 'beds'} per room
             </div>
             <h2>{name(kind)}</h2>
             <p>{details[kind]}</p>
@@ -290,14 +290,14 @@ export default function Tour({ state, manage }) {
         <section id="floors">
           <header>
             <div>
-              <h2>{titles[kind]} availability</h2>
+              <h2>{titles[kind]} rooms</h2>
               <p>
-                Each floor has eight rooms. Select a different room type above
-                to compare vacancies.
+                Each floor has eight rooms. Call the owner for current
+                vacancies.
               </p>
             </div>
             <button className="primary" onClick={() => manage(true)}>
-              Manage rooms
+              Resident sign in
             </button>
           </header>
           <div className="floorGrid">
@@ -309,14 +309,8 @@ export default function Tour({ state, manage }) {
                   .map((r) => (
                     <div className="floorRow" key={r}>
                       Room {r}
-                      <span
-                        className={
-                          'badge ' + (kind === counts(r) ? 'full' : 'b2')
-                        }
-                      >
-                        {kind === counts(r)
-                          ? 'Full'
-                          : kind - counts(r) + ' free'}
+                      <span className="badge b2">
+                        {kind} {kind === 1 ? 'bed' : 'beds'}
                       </span>
                     </div>
                   ))}
@@ -324,9 +318,6 @@ export default function Tour({ state, manage }) {
             ))}
           </div>
         </section>
-        <p style={{ textAlign: 'center', marginTop: 32 }}>
-          <a href="/project.html">About HostelHub · Project README</a>
-        </p>
       </div>
       {zoom && (
         <div

@@ -25,10 +25,8 @@ import {
   DoorOpen,
   ArrowDownToLine,
 } from 'lucide-react'
-import Tour from './tour'
+import { Access, Approvals, request } from './access'
 import {
-  seed,
-  apply,
   beds,
   rates,
   titles as sharing,
@@ -202,7 +200,7 @@ function Dialog({ title, children, onClose }) {
 function Trend({ s, month }) {
   const [hover, setHover] = useState(null)
   const data = Array.from({ length: 6 }, (_, i) => monthAt(month, i - 5))
-    .filter((m) => m >= s.people[0].start)
+    .filter((m) => m >= (s.people[0]?.start ?? ''))
     .map((m) => ({ m, ...summary(s, m) }))
   const peak = Math.max(
     50000,
@@ -267,16 +265,61 @@ function Trend({ s, month }) {
   )
 }
 export default function Hub() {
-  const [tour, setTour] = useState(true),
-    [floor, setFloor] = useState('All')
-  const [data, setData] = useState(null),
+  const [data, setData] = useState(null)
+  useEffect(() => {
+    let active = true
+    const refresh = () =>
+      request({ op: 'session' })
+        .then((next) => {
+          if (active) setData(next.state ? next : null)
+        })
+        .catch(() => {
+          if (active) setData(null)
+        })
+    refresh()
+    const check = () => {
+      if (!document.hidden) refresh()
+    }
+
+    window.addEventListener('pageshow', check)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      active = false
+      window.removeEventListener('pageshow', check)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
+  if (!data)
+    return (
+      <Access
+        enter={(d) => {
+          history.replaceState(null, '', '/')
+          setData(d)
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
+  return <Dashboard key={data.role} data={data} setData={setData} />
+}
+export function Dashboard({ data, setData }) {
+  const owner = data.role === 'owner'
+  async function logout() {
+    try {
+      await request({ op: 'logout' })
+      setData(null)
+      window.scrollTo(0, 0)
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+  const [floor, setFloor] = useState('All'),
     [page, setPage] = useState(0),
-    [student, setStudent] = useState(false),
+    [student, setStudent] = useState(!owner),
     [id, setId] = useState(0),
     [modal, setModal] = useState(''),
     [open, setOpen] = useState(false)
-  const [month, setMonth] = useState(''),
-    [day, setDay] = useState(''),
+  const [month, setMonth] = useState(today().slice(0, 7)),
+    [day, setDay] = useState(today()),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [toast, setToast] = useState(''),
@@ -286,19 +329,18 @@ export default function Hub() {
   useEffect(() => {
     setMonth(today().slice(0, 7))
     setDay(today())
-    let state
-    try {
-      state = JSON.parse(sessionStorage.getItem('rogal-demo-v1-' + today()))
-    } catch {}
-    setData({ state: state || seed() })
   }, [])
-  if (!data)
-    return (
-      <div className="loading">
-        <Building2 /> HostelHub · {error || 'Opening Rogal Villas…'}
-        {error && <button onClick={() => location.reload()}>Retry</button>}
-      </div>
-    )
+  useEffect(() => {
+    const check = setInterval(async () => {
+      try {
+        const session = await request({ op: 'session' })
+        if (!session.state || session.role !== data.role) setData(null)
+      } catch {
+        setData(null)
+      }
+    }, 120000)
+    return () => clearInterval(check)
+  }, [data.role])
   const s = data.state,
     me = s.people[id],
     now = today().slice(0, 7),
@@ -341,23 +383,18 @@ export default function Hub() {
     setBusy(true)
     setError('')
     try {
-      const state = structuredClone(s)
-      apply(state, action)
-      let message = 'Saved in this tab'
-      try {
-        sessionStorage.setItem(
-          'rogal-demo-v1-' + today(),
-          JSON.stringify(state),
-        )
-      } catch {
-        message = 'Saved until refresh'
-      }
-      setData({ state })
+      const result = await request({
+        op: 'save',
+        action,
+        revision: data.revision,
+      })
+      setData(result)
       setModal('')
-      setToast(message)
+      setToast('Saved')
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setToast(''), 2600)
     } catch (e) {
+      if ([401, 403].includes(e.status)) setData(null)
       setError(e.message || 'Could not save. Please retry.')
     } finally {
       setBusy(false)
@@ -473,7 +510,7 @@ export default function Hub() {
       })}
     </Card>
   )
-  const myRoom = (
+  const myRoom = me && (
     <Card title={'Room ' + me.room}>
       <div className="roomhero">
         <BedDouble size={30} /> Floor {Math.floor(me.room / 100)} ·{' '}
@@ -504,7 +541,11 @@ export default function Hub() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
   const buttons = student ? { 4: 'New complaint', 5: 'Give feedback' } : actions
-  const openAction = () =>
+  const openAction = () => {
+    if (!people.length && [0, 2, 4].includes(page)) {
+      setError('Approve a student or allocate a room first.')
+      return
+    }
     form(
       student && page === 5 ? 'feedback' : types[page],
       student
@@ -515,18 +556,7 @@ export default function Hub() {
             ? (debts[0]?.id ?? 0)
             : 0,
     )
-  if (tour)
-    return (
-      <Tour
-        state={s}
-        manage={(roomsOnly) => {
-          setStudent(false)
-          setId(0)
-          go(roomsOnly ? 1 : 0)
-          setTour(false)
-        }}
-      />
-    )
+  }
   return (
     <div className="app">
       {open && (
@@ -571,16 +601,10 @@ export default function Hub() {
           )
         })}
         <div className="sidefoot">
-          <div className="sample">
-            <b>Practice workspace</b>
-            <small>
-              Demo changes stay in this tab. Use fictional details only.
-            </small>
-          </div>
           <div className="person">
             <b>{student ? initials(me.name) : 'MD'}</b>
             <div>
-              {student ? me.name : 'Manikanta D.'}
+              {student ? me.name : 'Rogal Villas'}
               <small>{student ? 'Student' : 'Hostel owner'}</small>
             </div>
           </div>
@@ -598,42 +622,51 @@ export default function Hub() {
           <button
             className="backTour"
             onClick={() => {
-              setTour(true)
+              logout()
               window.scrollTo(0, 0)
             }}
           >
-            Room tour
+            Sign out
           </button>
-          <div className="tabs">
-            {['Owner', 'Student'].map((r, i) => (
-              <button
-                className={student === !!i ? 'chosen' : ''}
-                key={r}
-                onClick={() => {
-                  setStudent(!!i)
-                  setId(0)
-                  go(0)
-                }}
-              >
-                {i ? <GraduationCap size={17} /> : <Building2 size={16} />}
-                {r}
-              </button>
-            ))}
-          </div>
+          {owner && (
+            <div className="tabs">
+              {['Owner', 'Student'].map((r, i) => (
+                <button
+                  disabled={!!i && !people.length}
+                  title={
+                    i && !people.length
+                      ? 'Add a resident to preview their portal'
+                      : undefined
+                  }
+                  className={student === !!i ? 'chosen' : ''}
+                  key={r}
+                  onClick={() => {
+                    setStudent(!!i)
+                    setId(0)
+                    go(0)
+                  }}
+                >
+                  {i ? <GraduationCap size={17} /> : <Building2 size={16} />}
+                  {r}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="right">
-            {student ? (
-              <Select
-                aria-label="Preview student"
-                value={id}
-                options={people}
-                onChange={(e) => setId(+e.target.value)}
-              />
-            ) : (
-              <button className="export" onClick={csv}>
-                <ArrowDownToLine size={16} />
-                Export CSV
-              </button>
-            )}
+            {owner &&
+              (student ? (
+                <Select
+                  aria-label="Preview student"
+                  value={id}
+                  options={people}
+                  onChange={(e) => setId(+e.target.value)}
+                />
+              ) : (
+                <button className="export" onClick={csv}>
+                  <ArrowDownToLine size={16} />
+                  Export CSV
+                </button>
+              ))}
             <button title="Notices" aria-label="Notices" onClick={() => go(6)}>
               <Bell size={19} />
             </button>
@@ -688,6 +721,7 @@ export default function Hub() {
           {error && !modal && <p role="alert">{error}</p>}
           {!student && page === 0 && (
             <>
+              <Approvals data={data} save={save} busy={busy} />
               <div className="metrics">
                 <Metric
                   title="Rent collected"
@@ -779,7 +813,7 @@ export default function Hub() {
                   icon={BedDouble}
                   title="Room"
                   value={me.room}
-                  sub="View roommates"
+                  sub="View room details"
                   click={() => go(1)}
                 />
                 <Metric
