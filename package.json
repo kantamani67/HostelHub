@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node server/prerender.mjs",
     "preview": "vite preview",
     "test": "node verify.mjs && node verify-access.mjs"
   },
