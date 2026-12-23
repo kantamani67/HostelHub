@@ -23,8 +23,10 @@ export default async function handler(req, res) {
     req.headers['x-forwarded-for'] ||
     'unknown'
   ).split(',')[0]
+  let phase = 'read'
   try {
     const result = await get(file, { access: 'private', useCache: false })
+    phase = "decode"
     const db = result ? await new Response(result.stream).json() : empty()
     if (!result && req.body.op === 'session') {
       await put(file, JSON.stringify(db), {
@@ -34,8 +36,10 @@ export default async function handler(req, res) {
         contentType: 'application/json',
       })
     }
+    phase = "account"
     const out = await processRequest(db, req.body, token, ip)
     if (out.write) {
+      phase = "write"
       await put(file, JSON.stringify(db), {
         access: 'private',
         addRandomSuffix: false,
@@ -45,6 +49,7 @@ export default async function handler(req, res) {
           : { allowOverwrite: false }),
       })
     }
+    phase = "session-response"
     if (out.cookie !== undefined)
       res.setHeader(
         'Set-Cookie',
@@ -61,7 +66,18 @@ export default async function handler(req, res) {
       return res
         .status(409)
         .json({ error: 'Records changed. Refresh and try again.' })
-    console.error('Private store unavailable', e.name)
+    const reason = String(e.message || '')
+    const categories = [
+      /rate limit|too many requests/i, /quota|exceeded|suspended|blocked/i,
+      /ifmatch|etag|precondition/i, /oidc|token|unauthorized|forbidden/i,
+      /fetch failed|network|timeout/i, /scrypt|memory|crypto/i,
+      /overwrite|already exists/i, /invalid json|unexpected token/i
+    ]
+    const frame = String(e.stack || '').split('\n').find(line=>/^ +at /.test(line))
+    const source=frame?.match(/([a-zA-Z0-9_.-]+\.[cm]?js:\d+:\d+)/)?.[1] || 'unknown'
+    const kind = e.constructor?.name || 'Error'
+    const code = /^([A-Z_0-9]{1,50})$/.test(e.code || '') ? e.code : '-'
+    console.error('portal',phase,kind,code,source,'category',categories.findIndex(pattern=>pattern.test(reason)))
     return res
       .status(503)
       .json({ error: 'Portal unavailable. Please try again later.' })
