@@ -1,6 +1,5 @@
-import { get, put } from '@vercel/blob'
-import { empty, processRequest, lifetime } from '../server/access.js'
-const file = 'hostel/records-v1.json'
+import { transact } from '../server/store.js'
+import { lifetime } from '../server/access.js'
 const origin = 'https://royalhostel-seven.vercel.app'
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
@@ -23,33 +22,8 @@ export default async function handler(req, res) {
     req.headers['x-forwarded-for'] ||
     'unknown'
   ).split(',')[0]
-  let phase = 'read'
   try {
-    const result = await get(file, { access: 'private', useCache: false })
-    phase = "decode"
-    const db = result ? await new Response(result.stream).json() : empty()
-    if (!result && req.body.op === 'session') {
-      await put(file, JSON.stringify(db), {
-        access: 'private',
-        addRandomSuffix: false,
-        allowOverwrite: false,
-        contentType: 'application/json',
-      })
-    }
-    phase = "account"
-    const out = await processRequest(db, req.body, token, ip)
-    if (out.write) {
-      phase = "write"
-      await put(file, JSON.stringify(db), {
-        access: 'private',
-        addRandomSuffix: false,
-        contentType: 'application/json',
-        ...(result
-          ? { allowOverwrite: true, ifMatch: result.blob.etag }
-          : { allowOverwrite: false }),
-      })
-    }
-    phase = "session-response"
+    const out = await transact(req.body, token, ip)
     if (out.cookie !== undefined)
       res.setHeader(
         'Set-Cookie',
@@ -62,22 +36,7 @@ export default async function handler(req, res) {
   } catch (e) {
     if (e.status && [400, 401, 403, 409, 429].includes(e.status))
       return res.status(e.status).json({ error: e.message })
-    if (e.name === 'BlobPreconditionFailedError')
-      return res
-        .status(409)
-        .json({ error: 'Records changed. Refresh and try again.' })
-    const reason = String(e.message || '')
-    const categories = [
-      /rate limit|too many requests/i, /quota|exceeded|suspended|blocked/i,
-      /ifmatch|etag|precondition/i, /oidc|token|unauthorized|forbidden/i,
-      /fetch failed|network|timeout/i, /scrypt|memory|crypto/i,
-      /overwrite|already exists/i, /invalid json|unexpected token/i
-    ]
-    const frame = String(e.stack || '').split('\n').find(line=>/^ +at /.test(line))
-    const source=frame?.match(/([a-zA-Z0-9_.-]+\.[cm]?js:\d+:\d+)/)?.[1] || 'unknown'
-    const kind = e.constructor?.name || 'Error'
-    const code = /^([A-Z_0-9]{1,50})$/.test(e.code || '') ? e.code : '-'
-    console.error('portal',phase,kind,code,source,'category',categories.findIndex(pattern=>pattern.test(reason)))
+    console.error('Portal transaction failed', e.constructor?.name)
     return res
       .status(503)
       .json({ error: 'Portal unavailable. Please try again later.' })

@@ -109,3 +109,56 @@ assert.deepEqual(await session(signed), { role: 'guest' })
 console.log(
   'Owner setup, approval, privacy, dashboard rendering, revocation and sign-out passed',
 )
+
+import { transact } from './server/store.js'
+import { BlobPreconditionFailedError } from '@vercel/blob'
+let stored = structuredClone(db),
+  generation = 10,
+  writes = 0
+const storage = {
+  async head() {
+    return { etag: 'version-' + generation }
+  },
+  async get() {
+    return { blob: { etag: 'W/"compressed"' }, stream: JSON.stringify(stored) }
+  },
+  async put(path, value, options) {
+    assert.equal(options.ifMatch, 'version-' + generation)
+    generation++
+    if (++writes === 1) {
+      stored.state.notices.push({ title: 'Concurrent notice' })
+      throw new BlobPreconditionFailedError()
+    }
+    stored = JSON.parse(value)
+  },
+}
+const tx = (body, sid = '') => transact(body, sid, 'test-switch', storage)
+const signup = await tx(
+  { ...user, email: 'new@example.org', op: 'signup', room: 103 },
+  owner,
+)
+assert.equal(signup.data.status, 'pending')
+assert.equal(writes, 2)
+await tx({ op: 'logout' }, signup.cookie)
+const login = await tx({ ...setup, op: 'login' })
+assert.equal(login.data.role, 'owner')
+assert.equal(login.data.state.notices.at(-1).title, 'Concurrent notice')
+const pendingAccount = login.data.accounts.find((a) => a.status === 'pending')
+const approved = await tx(
+  {
+    op: 'save',
+    revision: login.data.revision,
+    action: { type: 'approve', key: pendingAccount.key, link: 'new' },
+  },
+  login.cookie,
+)
+assert.equal(approved.data.state.people.length, 3)
+const residentLogin = await tx(
+  { ...user, email: 'new@example.org', op: 'login' },
+  login.cookie,
+)
+assert.equal(residentLogin.data.state.people[0].room, 103)
+assert.equal(residentLogin.data.state.people.length, 1)
+console.log(
+  'Pending student → owner → approval → student passed after a conflicting write',
+)
