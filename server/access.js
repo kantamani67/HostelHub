@@ -137,18 +137,23 @@ export async function processRequest(
       if (op === 'login') throttle(db, 'email' + email, 10, now)
     }
     if (op === 'login') {
+      requireThat(
+        ['student', 'owner'].includes(body.role),
+        'Refresh the page and choose Owner or Student.',
+      )
       const hash = await passwordHash(pw, account?.salt || random())
       if (
         !account ||
         !timingSafeEqual(
           Buffer.from(hash, 'hex'),
           Buffer.from(account.hash, 'hex'),
-        )
+        ) ||
+        account.role !== body.role
       )
         return {
           write: true,
           status: 401,
-          data: { error: 'Incorrect email or password.' },
+          data: { error: 'Check your selected role, email and password.' },
         }
     } else {
       if (account)

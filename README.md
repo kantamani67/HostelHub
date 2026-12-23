@@ -13,7 +13,7 @@ Visitors can compare room layouts and monthly rent, open directions and call the
 | Approved resident | Their room, payments, maintenance requests and feedback, plus hostel menus and notices |
 | Owner | Assignments, approvals, revocation, operating costs, payments, analytics and the student portal |
 
-Students select **Sign in → New student? Sign up** and enter their current room, name, email and password. The owner must independently verify the applicant and their email in person. In **Student access**, assign a new resident or link the request to an existing resident in that room. Linking gives access to that resident’s history. Revoking access ends their sessions while preserving the room assignment and financial records.
+Owners select **Sign in → Owner** to manage the hostel. Students select **Sign in → Student → New student? Sign up** and enter their current room, name, email and password. The owner must independently verify the applicant and their email in person. In **Student access**, assign a new resident or link the request to an existing resident in that room. Linking gives access to that resident’s history. Revoking access ends their sessions while preserving the room assignment and financial records.
 
 ## A glimpse of Rogal Villas
 

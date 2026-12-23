@@ -25,7 +25,7 @@ const save = (token, action) =>
 const session = async (token) => (await req('session', {}, token)).data
 assert.deepEqual(await session(''), { role: 'guest' })
 await assert.rejects(save('', { type: 'expense' }), { status: 401 })
-const setup = { email: 'owner@example.org', password }
+const setup = { role: 'owner', email: 'owner@example.org', password }
 await assert.rejects(req('setup', setup), { status: 403 })
 const owner = (await req('setup', { ...setup, code })).cookie
 await assert.rejects(req('setup', { ...setup, code }), { status: 403 })
@@ -48,6 +48,7 @@ await save(owner, {
   amount: 1500,
 })
 const user = {
+  role: 'student',
   name: 'Resident Two',
   room: 102,
   email: 'resident@example.org',
@@ -162,3 +163,19 @@ assert.equal(residentLogin.data.state.people.length, 1)
 console.log(
   'Pending student → owner → approval → student passed after a conflicting write',
 )
+
+for (const [account, role] of [
+  [setup, 'student'],
+  [user, 'owner'],
+]) {
+  const before = db.sessions.length
+  const mismatch = await req('login', { ...account, role })
+  assert.equal(mismatch.status, 401)
+  assert.equal(mismatch.cookie, undefined)
+  assert.equal(mismatch.data.state, undefined)
+  assert.equal(db.sessions.length, before)
+}
+await assert.rejects(req('login', { ...setup, role: undefined }), {
+  status: 400,
+})
+console.log('Both role mismatches refused without granting a session')

@@ -1450,3 +1450,28 @@ dialog h2 {
     gap: 6px;
   }
 }
+.rolePicker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #f1f2f8;
+  padding: 5px;
+  border-radius: 13px;
+  margin: 16px 0 12px;
+}
+.rolePicker button {
+  min-height: 44px;
+  border-radius: 9px;
+  color: #555b70;
+  font-size: 15px;
+}
+.rolePicker button[aria-pressed='true'] {
+  background: #fff;
+  color: #573ac7;
+  box-shadow:
+    0 1px 5px #20214c20,
+    0 0 0 1px #ddd7f8;
+}
+.rolePicker button:hover {
+  color: #5132be;
+}

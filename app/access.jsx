@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { X, LockKeyhole } from 'lucide-react'
+import { X, LockKeyhole, Building2, GraduationCap } from 'lucide-react'
 import Tour from './tour'
 import { rooms } from './model'
 export async function request(body) {
@@ -24,6 +24,7 @@ export function Access({ enter }) {
   )
   const [error, fail] = useState(''),
     [busy, wait] = useState(false)
+  const [role, setRole] = useState('student')
   const ref = useRef(null)
   function show(m) {
     fail('')
@@ -73,12 +74,43 @@ export function Access({ enter }) {
             </button>
           </header>
           <h2>{title[mode]}</h2>
+          {mode === 'login' && (
+            <div className="rolePicker" role="group" aria-label="Sign in as">
+              {['owner', 'student'].map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={role === kind}
+                  onClick={() => {
+                    setRole(kind)
+                    fail('')
+                  }}
+                >
+                  {kind === 'owner' ? (
+                    <>
+                      <Building2 size={18} />
+                      Owner
+                    </>
+                  ) : (
+                    <>
+                      <GraduationCap size={19} />
+                      Student
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
           <p>
             {
               {
                 setup:
                   'Use your one-time owner code and choose your sign-in details.',
-                login: 'For the hostel owner and approved residents.',
+                login:
+                  role === 'owner'
+                    ? 'Manage rooms, finances and student approvals.'
+                    : 'Open your student portal or check your approval status.',
                 signup:
                   'The owner must verify your room before you can access the student portal.',
                 pending:
@@ -90,11 +122,12 @@ export function Access({ enter }) {
           </p>
           {form ? (
             <form
-              key={mode}
+              key={mode + role}
               onSubmit={(e) => {
                 e.preventDefault()
                 run({
                   op: mode,
+                  ...(mode === 'login' ? { role } : {}),
                   ...Object.fromEntries(new FormData(e.currentTarget)),
                 })
               }}
@@ -166,16 +199,22 @@ export function Access({ enter }) {
                     ? 'Request approval'
                     : mode === 'setup'
                       ? 'Activate owner account'
-                      : 'Sign in'}
+                      : role === 'owner'
+                        ? 'Sign in as owner'
+                        : 'Sign in as student'}
               </button>
-              <button
-                type="button"
-                className="link"
-                disabled={busy}
-                onClick={() => show(mode === 'login' ? 'signup' : 'login')}
-              >
-                {mode === 'login' ? 'New student? Sign up' : 'Back to sign in'}
-              </button>
+              {(mode !== 'login' || role === 'student') && (
+                <button
+                  type="button"
+                  className="link"
+                  disabled={busy}
+                  onClick={() => show(mode === 'login' ? 'signup' : 'login')}
+                >
+                  {mode === 'login'
+                    ? 'New student? Sign up'
+                    : 'Back to sign in'}
+                </button>
+              )}
             </form>
           ) : (
             <div className="accessActions">
